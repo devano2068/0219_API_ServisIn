@@ -14,6 +14,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/services', require('./routes/serviceRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/technicians', require('./routes/technicianRoutes'));
+app.use('/api/transactions', require('./routes/transactionRoutes'));
 
 app.get('/', (req, res) => {
   res.json({ message: 'ServisIn API berjalan' });
