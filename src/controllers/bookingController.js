@@ -9,7 +9,7 @@ const hariIni = () => {
 const relasi = [
   { model: Service, attributes: ['id_service', 'nama_layanan', 'harga'] },
   { model: Technician, attributes: ['id_technician', 'nama_teknisi', 'no_hp'] },
-  { model: Transaction, attributes: ['id_transaction', 'kode_transaksi', 'status_pembayaran'] },
+  { model: Transaction, attributes: ['id_transaction', 'kode_transaksi', 'metode_pembayaran', 'jumlah_bayar', 'status_pembayaran', 'bukti_lokal_path'] },
 ];
 
 // POST /api/bookings  (PELANGGAN)
@@ -146,6 +146,32 @@ exports.assignTechnician = async (req, res) => {
     await booking.update({ id_technician });
     await teknisi.update({ status_ketersediaan: 'ASSIGNED' });
     return res.json({ message: 'Teknisi berhasil ditugaskan', data: booking });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan server', error: err.message });
+  }
+};
+// PATCH /api/bookings/:id/schedule  (ADMIN, atur tanggal/jam servis - status PENDING atau CONFIRMED)
+exports.adminReschedule = async (req, res) => {
+  try {
+    const booking = await Booking.findByPk(req.params.id);
+    if (!booking) return res.status(404).json({ message: 'Pesanan tidak ditemukan' });
+    if (!['PENDING', 'CONFIRMED'].includes(booking.status_booking)) {
+      return res.status(409).json({ message: 'Jadwal hanya dapat diatur untuk pesanan PENDING atau CONFIRMED' });
+    }
+
+    const { tanggal_servis, jam_servis } = req.body;
+    if (!tanggal_servis && !jam_servis) {
+      return res.status(400).json({ message: 'tanggal_servis atau jam_servis wajib diisi' });
+    }
+    if (tanggal_servis && tanggal_servis < hariIni()) {
+      return res.status(400).json({ message: 'Tanggal servis tidak boleh di masa lalu' });
+    }
+
+    await booking.update({
+      tanggal_servis: tanggal_servis ?? booking.tanggal_servis,
+      jam_servis: jam_servis ?? booking.jam_servis,
+    });
+    return res.json({ message: 'Jadwal pesanan berhasil diatur', data: booking });
   } catch (err) {
     return res.status(500).json({ message: 'Terjadi kesalahan server', error: err.message });
   }

@@ -14,4 +14,6 @@ router.patch('/:id/cancel', verifyToken, role('PELANGGAN'), booking.cancel);
 router.patch('/:id/technician', verifyToken, role('ADMIN'), booking.assignTechnician);
 router.post('/:id/payment', verifyToken, role('PELANGGAN'), upload('bukti'), transaction.pay);
 
+router.patch('/:id/schedule', verifyToken, role('ADMIN'), booking.adminReschedule);
+
 module.exports = router;
