@@ -7,6 +7,21 @@ exports.register = async (req, res) => {
   try {
     const { nama_lengkap, email, no_hp, password } = req.body;
 
+    // Validasi format (selaras dengan validasi di aplikasi)
+    const str = (v) => (v === undefined || v === null ? '' : String(v));
+    if (str(nama_lengkap).trim() && !/^[A-Za-z0-9 ]+$/.test(str(nama_lengkap).trim())) {
+      return res.status(400).json({ message: 'Nama hanya boleh berisi huruf, angka, dan spasi' });
+    }
+    if (str(email).trim() && !/^[A-Za-z0-9._-]+@(gmail\.com|servisin\.com)$/i.test(str(email).trim())) {
+      return res.status(400).json({ message: 'Email harus berakhiran @gmail.com atau @servisin.com' });
+    }
+    if (str(no_hp).trim() && !/^[0-9]{10,15}$/.test(str(no_hp).trim())) {
+      return res.status(400).json({ message: 'No. HP hanya boleh berisi angka (10-15 digit)' });
+    }
+    if (str(password) && !/^[A-Za-z0-9]+$/.test(str(password))) {
+      return res.status(400).json({ message: 'Password hanya boleh berisi huruf dan angka' });
+    }
+
     if (!nama_lengkap || !email || !password) {
       return res.status(400).json({ message: 'nama_lengkap, email, dan password wajib diisi' });
     }
