@@ -176,3 +176,42 @@ exports.adminReschedule = async (req, res) => {
     return res.status(500).json({ message: 'Terjadi kesalahan server', error: err.message });
   }
 };
+
+// PATCH /api/bookings/:id/start  (ADMIN, mulai pengerjaan - hanya CONFIRMED dan sudah ada teknisi)
+exports.startWork = async (req, res) => {
+  try {
+    const booking = await Booking.findByPk(req.params.id);
+    if (!booking) return res.status(404).json({ message: 'Pesanan tidak ditemukan' });
+    if (booking.status_booking !== 'CONFIRMED') {
+      return res.status(409).json({ message: 'Pengerjaan hanya dapat dimulai pada pesanan berstatus CONFIRMED' });
+    }
+    if (!booking.id_technician) {
+      return res.status(409).json({ message: 'Tugaskan teknisi terlebih dahulu sebelum memulai pengerjaan' });
+    }
+    await booking.update({ status_booking: 'IN_PROGRESS' });
+    return res.json({ message: 'Pengerjaan dimulai', data: booking });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan server', error: err.message });
+  }
+};
+
+// PATCH /api/bookings/:id/complete  (ADMIN, hanya IN_PROGRESS; teknisi kembali AVAILABLE)
+exports.completeWork = async (req, res) => {
+  try {
+    const booking = await Booking.findByPk(req.params.id);
+    if (!booking) return res.status(404).json({ message: 'Pesanan tidak ditemukan' });
+    if (booking.status_booking !== 'IN_PROGRESS') {
+      return res.status(409).json({ message: 'Hanya pesanan berstatus IN_PROGRESS yang dapat diselesaikan' });
+    }
+    await booking.update({ status_booking: 'COMPLETED' });
+    if (booking.id_technician) {
+      const teknisi = await Technician.findByPk(booking.id_technician);
+      if (teknisi && teknisi.status_ketersediaan === 'ASSIGNED') {
+        await teknisi.update({ status_ketersediaan: 'AVAILABLE' });
+      }
+    }
+    return res.json({ message: 'Pesanan selesai', data: booking });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan server', error: err.message });
+  }
+};

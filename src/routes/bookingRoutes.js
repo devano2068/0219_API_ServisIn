@@ -16,4 +16,7 @@ router.post('/:id/payment', verifyToken, role('PELANGGAN'), upload('bukti'), tra
 
 router.patch('/:id/schedule', verifyToken, role('ADMIN'), booking.adminReschedule);
 
+router.patch('/:id/start', verifyToken, role('ADMIN'), booking.startWork);
+router.patch('/:id/complete', verifyToken, role('ADMIN'), booking.completeWork);
+
 module.exports = router;
