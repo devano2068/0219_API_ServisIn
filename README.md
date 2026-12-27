@@ -39,4 +39,11 @@ Akun admin: `admin@servisin.com` / `admin123`
 SRS ServisIn beserta Use Case, Activity Diagram, ERD, RAT, dan Kamus Data.
 
 ## 5. Progress Mingguan (Weekly Progress)
-(diisi dari riwayat git commit)
+
+| Minggu / Tanggal | Ringkasan Progres |
+| :--- | :--- |
+| **27 Nov 2026** | Penambahan dokumen SRS (`SRS_ServisIn_0219.pdf`). |
+| **03 Dec 2026** | Inisialisasi repositori awal dan sinkronisasi (`merge`) branch `main`. |
+| **13 Dec 2026** | Inisialisasi proyek Android Jetpack Compose, struktur package, `RetrofitClient`, CRUD jasa, fitur pesanan, pengelolaan teknisi, pemindahan backend ke repo API, konfigurasi `.gitignore`, serta kelengkapan model, `TokenManager`, ViewModel, auth, dan daftar jasa. |
+| **18 Dec 2026** | Penambahan alur pengerjaan pesanan di sisi Admin (mulai dikerjakan & tandai selesai) *(sesuaikan bila sudah masuk `git log`)*. |
+| **24 Dec 2026** | Perapian UI/UX autentikasi, tema warna, dan penyesuaian nama aplikasi *(sesuaikan bila sudah masuk `git log`)*. |
